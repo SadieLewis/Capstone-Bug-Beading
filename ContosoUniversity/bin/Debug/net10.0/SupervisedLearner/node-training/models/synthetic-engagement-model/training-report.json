@@ -1,0 +1,21 @@
+{
+  "dataset": "synthetic-training-data.json",
+  "totalExamples": 400,
+  "trainingExamples": 280,
+  "validationExamples": 60,
+  "testExamples": 60,
+  "epochsCompleted": 60,
+  "trainingLoss": 0.024330109357833862,
+  "testMetrics": {
+    "accuracy": 0.9666666666666667,
+    "precision": 0.9615384615384616,
+    "recall": 0.9615384615384616
+  },
+  "confusionMatrix": {
+    "truePositive": 25,
+    "trueNegative": 33,
+    "falsePositive": 1,
+    "falseNegative": 1
+  },
+  "syntheticDataWarning": "These metrics measure performance on invented data, not actual visitor behavior."
+}

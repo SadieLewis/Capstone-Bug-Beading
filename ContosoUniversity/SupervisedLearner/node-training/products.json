@@ -1,0 +1,68 @@
+[
+  {
+    "productId": 1,
+    "name": "Purple Keychain",
+    "productType": "Keychain",
+    "dateAdded": "2026-01-10T00:00:00",
+    "description": "A handmade purple beaded keychain featuring amethyst.",
+    "price": 12.3,
+    "imageUrl": "https://i.etsystatic.com/67630125/r/il/936bab/8522292559/il_1588xN.8522292559_kkrg.jpg",
+    "isBestSeller": false,
+    "isOnSale": true
+  },
+  {
+    "productId": 2,
+    "name": "Teal and Brown Keychain",
+    "productType": "Keychain",
+    "dateAdded": "2026-01-15T00:00:00",
+    "description": "A handmade keychain featuring teal and brown beads.",
+    "price": 12.3,
+    "imageUrl": "https://i.etsystatic.com/67630125/r/il/ae4845/8474370476/il_1588xN.8474370476_38be.jpg",
+    "isBestSeller": false,
+    "isOnSale": false
+  },
+  {
+    "productId": 3,
+    "name": "Ocean Keychain",
+    "productType": "Keychain",
+    "dateAdded": "2026-02-01T00:00:00",
+    "description": "An ocean-inspired beaded keychain.",
+    "price": 12.3,
+    "imageUrl": "https://i.etsystatic.com/67630125/r/il/0c4645/8474354618/il_1588xN.8474354618_qhf2.jpg",
+    "isBestSeller": true,
+    "isOnSale": false
+  },
+  {
+    "productId": 4,
+    "name": "Flower Earrings with Leaf",
+    "productType": "Earrings",
+    "dateAdded": "2026-02-10T00:00:00",
+    "description": "Handmade flower earrings with a leaf detail.",
+    "price": 10.3,
+    "imageUrl": "https://i.etsystatic.com/67630125/r/il/654672/8544205629/il_1588xN.8544205629_761p.jpg",
+    "isBestSeller": true,
+    "isOnSale": false
+  },
+  {
+    "productId": 5,
+    "name": "Cascading Flower Earrings",
+    "productType": "Earrings",
+    "dateAdded": "2026-02-15T00:00:00",
+    "description": "Blue, green, and yellow cascading flower earrings.",
+    "price": 10.3,
+    "imageUrl": "https://i.etsystatic.com/67630125/r/il/0be01b/8544179263/il_1588xN.8544179263_ckwr.jpg",
+    "isBestSeller": false,
+    "isOnSale": true
+  },
+  {
+    "productId": 6,
+    "name": "Rose Quartz Earrings",
+    "productType": "Earrings",
+    "dateAdded": "2026-03-01T00:00:00",
+    "description": "Earrings featuring rose quartz beads with silver findings.",
+    "price": 8.3,
+    "imageUrl": "https://i.etsystatic.com/67630125/r/il/74a057/8474402208/il_1588xN.8474402208_mte6.jpg",
+    "isBestSeller": true,
+    "isOnSale": false
+  }
+]

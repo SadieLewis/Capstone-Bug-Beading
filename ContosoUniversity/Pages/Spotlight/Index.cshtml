@@ -53,7 +53,7 @@
                     }
                     <div class="carousel-caption d-none d-md-block">
                         <h3 data-track="product-name">@product.Name</h3>
-                        <p>@product.Price.ToString("C")</p>
+                        <p data-track="product-price">@product.Price.ToString("C")</p>
                     </div>
                 </div>
             }
@@ -113,10 +113,10 @@ else
             @for (int i = 0; i < Model.OnSale.Count; i++)
             {
                 var product = Model.OnSale[i];
-                <div class="carousel-item @(i == 0 ? "active" : "")">
+                <div class="carousel-item @(i == 0 ? "active" : "")" data-track="spotlight-product" data-product-id="@product.ID">
                     @if (!string.IsNullOrWhiteSpace(product.ImageUrl))
                     {
-                        <img src="@product.ImageUrl" class="d-block w-100" alt="@product.Name">
+                        <img src="@product.ImageUrl" class="d-block w-100" alt="@product.Name"  data-track-image="spotlight-product-image">
                     }
                     else
                     {
@@ -125,8 +125,8 @@ else
                         </div>
                     }
                     <div class="carousel-caption d-none d-md-block">
-                        <h3>@product.Name</h3>
-                        <p>@product.Price.ToString("C")</p>
+                        <h3 data-track="product-name">@product.Name</h3>
+                        <p data-track="product-price">@product.Price.ToString("C")</p>
                     </div>
                 </div>
             }

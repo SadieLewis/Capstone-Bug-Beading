@@ -1,0 +1,68 @@
+[
+  {
+    "productId": 1,
+    "productName": "Purple Keychain",
+    "predictionDateUtc": "2026-11-24T03:21:30.747Z",
+    "observationStartUtc": "2026-11-17T03:03:37.4236986Z",
+    "observationEndUtc": "2026-11-24T03:03:37.4236986Z",
+    "engagementScore": 0,
+    "predictedHighEngagement": false,
+    "modelVersion": "synthetic-engagement-model-v1",
+    "trainingDataType": "Synthetic"
+  },
+  {
+    "productId": 2,
+    "productName": "Teal and Brown Keychain",
+    "predictionDateUtc": "2026-11-24T03:21:30.747Z",
+    "observationStartUtc": "2026-11-17T03:03:37.4236986Z",
+    "observationEndUtc": "2026-11-24T03:03:37.4236986Z",
+    "engagementScore": 0,
+    "predictedHighEngagement": false,
+    "modelVersion": "synthetic-engagement-model-v1",
+    "trainingDataType": "Synthetic"
+  },
+  {
+    "productId": 3,
+    "productName": "Ocean Keychain",
+    "predictionDateUtc": "2026-11-24T03:21:30.747Z",
+    "observationStartUtc": "2026-11-17T03:03:37.4236986Z",
+    "observationEndUtc": "2026-11-24T03:03:37.4236986Z",
+    "engagementScore": 0,
+    "predictedHighEngagement": false,
+    "modelVersion": "synthetic-engagement-model-v1",
+    "trainingDataType": "Synthetic"
+  },
+  {
+    "productId": 4,
+    "productName": "Flower Earrings with Leaf",
+    "predictionDateUtc": "2026-11-24T03:21:30.747Z",
+    "observationStartUtc": "2026-11-17T03:03:37.4236986Z",
+    "observationEndUtc": "2026-11-24T03:03:37.4236986Z",
+    "engagementScore": 0.711893,
+    "predictedHighEngagement": true,
+    "modelVersion": "synthetic-engagement-model-v1",
+    "trainingDataType": "Synthetic"
+  },
+  {
+    "productId": 5,
+    "productName": "Cascading Flower Earrings",
+    "predictionDateUtc": "2026-11-24T03:21:30.747Z",
+    "observationStartUtc": "2026-11-17T03:03:37.4236986Z",
+    "observationEndUtc": "2026-11-24T03:03:37.4236986Z",
+    "engagementScore": 0,
+    "predictedHighEngagement": false,
+    "modelVersion": "synthetic-engagement-model-v1",
+    "trainingDataType": "Synthetic"
+  },
+  {
+    "productId": 6,
+    "productName": "Rose Quartz Earrings",
+    "predictionDateUtc": "2026-11-24T03:21:30.747Z",
+    "observationStartUtc": "2026-11-17T03:03:37.4236986Z",
+    "observationEndUtc": "2026-11-24T03:03:37.4236986Z",
+    "engagementScore": 0,
+    "predictedHighEngagement": false,
+    "modelVersion": "synthetic-engagement-model-v1",
+    "trainingDataType": "Synthetic"
+  }
+]

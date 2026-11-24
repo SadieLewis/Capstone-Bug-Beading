@@ -3,6 +3,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace BugBeading.Models
 {
+    //represents record stored in SQLite
     public class UserInteraction
     {
         public int Id { get; set; }

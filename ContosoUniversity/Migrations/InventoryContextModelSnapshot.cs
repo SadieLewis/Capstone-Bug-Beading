@@ -125,6 +125,50 @@ namespace BugBeading.Migrations
                     b.ToTable("Product", (string)null);
                 });
 
+            modelBuilder.Entity("BugBeading.Models.ProductEngagementPrediction", b =>
+                {
+                    b.Property<int>("ID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<float>("EngagementScore")
+                        .HasColumnType("REAL");
+
+                    b.Property<string>("ModelVersion")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("ObservationEndUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("ObservationStartUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("PredictedHighEngagement")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("PredictionDateUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("ProductId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("ProductName")
+                        .IsRequired()
+                        .HasMaxLength(25)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("TrainingDataType")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("ID");
+
+                    b.ToTable("ProductEngagementPredictions");
+                });
+
             modelBuilder.Entity("BugBeading.Models.UserInteraction", b =>
                 {
                     b.Property<int>("Id")

@@ -5,21 +5,21 @@ using Microsoft.EntityFrameworkCore;
 
 namespace BugBeading.TrainingData
 {
-    public class EngagementTrainingDataBuilder
+    //Calculates the features and labels
+    public class TrainingDataBuilder
     {
         private readonly InventoryContext _context;
 
-        public EngagementTrainingDataBuilder(InventoryContext context)
+        public TrainingDataBuilder(InventoryContext context)
         {
             _context = context;
         }
 
-        public async Task<List<EngagementTrainingExample>>
-            BuildTrainingDataAsync(
-                DateTime historyStartUtc,
-                DateTime historyEndUtc,
-                int periodDays = 7,
-                CancellationToken cancellationToken = default)
+        public async Task<List<TrainingExample>>BuildTrainingDataAsync(
+            DateTime historyStartUtc,
+            DateTime historyEndUtc,
+            int periodDays = 7,
+            CancellationToken cancellationToken = default)
         {
             if (historyStartUtc.Kind != DateTimeKind.Utc ||
                 historyEndUtc.Kind != DateTimeKind.Utc)
@@ -40,7 +40,7 @@ namespace BugBeading.TrainingData
                     nameof(periodDays));
             }
 
-            //Retrieve product associated interactions from the requeste historical range.
+            //Retrieve product associated interactions from the requeste historical range
             var interactions = await _context.UserInteractions
                 .AsNoTracking()
                 .Where(x =>
@@ -49,13 +49,13 @@ namespace BugBeading.TrainingData
                     x.ProductId.HasValue)
                 .ToListAsync(cancellationToken);
 
-            //Include existing products, even if they received no interactions during this period.
+            //Include existing products, even if they received no interactions
             var currentProductIds = await _context.Products
                 .AsNoTracking()
                 .Select(x => x.ID)
                 .ToListAsync(cancellationToken);
 
-            //Also retain historical product IDs if the product has since been removed from inventory.
+            //Also retain historical product IDs if the product has been removed
             var productIds = currentProductIds
                 .Concat(interactions.Select(x => x.ProductId!.Value))
                 .Distinct()
@@ -63,7 +63,7 @@ namespace BugBeading.TrainingData
                 .ToList();
 
             var trainingExamples =
-                new List<EngagementTrainingExample>();
+                new List<TrainingExample>();
 
             if (productIds.Count == 0)
                 return trainingExamples;
@@ -71,44 +71,36 @@ namespace BugBeading.TrainingData
             var windowLength = TimeSpan.FromDays(periodDays);
             var fullWindowLength = TimeSpan.FromDays(periodDays * 2);
 
-            //Each training example uses one observation period followed by one outcome period.
+            //Each training example uses one observation period followed by one outcome period
             for (var observationStart = historyStartUtc;
                  observationStart + fullWindowLength <= historyEndUtc;
                  observationStart += fullWindowLength)
             {
                 var observationEnd =
                     observationStart + windowLength;
-
                 var outcomeEnd =
                     observationEnd + windowLength;
-
                 var observationRecords = interactions
                     .Where(x =>
                         x.TimestampUtc >= observationStart &&
                         x.TimestampUtc < observationEnd)
                     .ToList();
-
                 var outcomeRecords = interactions
                     .Where(x =>
                         x.TimestampUtc >= observationEnd &&
                         x.TimestampUtc < outcomeEnd)
                     .ToList();
-
-                //Count actual interactions during the future outcome period for each product.
+                //Count actual interactions during the future outcome period for each product
                 var futureScores = productIds.ToDictionary(
                     productId => productId,
                     productId => outcomeRecords.Count(x =>
                         x.ProductId == productId &&
                         IsTrackedInteraction(x.InteractionType))
                 );
-
                 var orderedScores = futureScores.Values
                     .OrderBy(x => x)
                     .ToList();
-
-                //We need variation in future engagement to create meaningful high/low labels.
-                if (orderedScores.Distinct().Count() < 2)
-                    continue;
+                if (orderedScores.Distinct().Count() < 2) continue;
                 double medianScore;
                 int middle = orderedScores.Count / 2;
                 if (orderedScores.Count % 2 == 0)
@@ -119,7 +111,7 @@ namespace BugBeading.TrainingData
                 {
                     medianScore = orderedScores[middle];
                 }
-                //Build one training example per product.
+                //Build one training example per product
                 foreach (var productId in productIds)
                 {
                     var productRecords = observationRecords
@@ -134,6 +126,10 @@ namespace BugBeading.TrainingData
                         .Where(x => x.InteractionType == "image_hover")
                         .ToList();
 
+                    var titleHovers = productRecords
+                        .Where(x => x.InteractionType == "title_hover")
+                        .ToList();
+
                     var clicks = productRecords
                         .Where(x => x.InteractionType == "click")
                         .ToList();
@@ -143,7 +139,7 @@ namespace BugBeading.TrainingData
                         .ToList();
 
                     var hoverCount =
-                        hovers.Count + imageHovers.Count;
+                        hovers.Count + imageHovers.Count + titleHovers.Count;
 
                     var totalHoverDuration = productRecords
                         .Where(x =>
@@ -162,7 +158,7 @@ namespace BugBeading.TrainingData
                         .Count();
 
                     trainingExamples.Add(
-                        new EngagementTrainingExample
+                        new TrainingExample
                         {
                             ProductId = productId,
                             ObservationStartUtc = observationStart,
@@ -170,11 +166,12 @@ namespace BugBeading.TrainingData
                             TotalHovers = hovers.Count,
                             TotalClicks = clicks.Count,
                             ImageHovers = imageHovers.Count,
+                            TitleHovers = titleHovers.Count,
                             ImageClicks = imageClicks.Count, 
                             TotalHoverDuration = totalHoverDuration, 
                             AverageHoverDuration = averageHoverDuration, 
                             UniquePages = uniquePages,
-                            //The label comes from the following observation period, not the inputs.
+                            //The label comes from the following observation period not the inputs
                             HighEngagement = futureScores[productId] > medianScore
                         }
                     );
@@ -186,9 +183,10 @@ namespace BugBeading.TrainingData
         private static bool IsTrackedInteraction(string type)
         {
             return type == "hover" ||
-                   type == "image_hover" ||
-                   type == "click" ||
-                   type == "image_click";
+                type == "title_hover" ||
+                type == "image_hover" ||
+                type == "click" ||
+                type == "image_click";
         }
     }
 }

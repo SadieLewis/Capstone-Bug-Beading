@@ -53,7 +53,7 @@
                     <div class="product-card-image-container">
                         @if (!string.IsNullOrWhiteSpace(item.ImageUrl))
                         {
-                            <img src="@item.ImageUrl" alt="@item.Name" class="product-card-image data-track-image" />
+                            <img src="@item.ImageUrl" alt="@item.Name" class="product-card-image" data-track-image" />
                         }
                         else
                         {
@@ -66,14 +66,14 @@
                         <h2 class="product-card-title" data-track="product-name">
                             @item.Name
                         </h2>
-                        <p class="product-card-type">
+                        <p class="product-card-type" data-track="product-type">
                             @(!string.IsNullOrWhiteSpace(item.ProductType)? item.ProductType: "Uncategorized")
                         </p>
-                        <p class="product-card-price">
+                        <p class="product-card-price" data-track="product-price">
                             @item.Price.ToString("C")
                         </p>
                         <div class="product-card-actions">
-                            <a asp-page="./Details" asp-route-id="@item.ID" class="btn btn-outline-secondary btn-sm">
+                            <a asp-page="./Details" asp-route-id="@item.ID" class="btn btn-outline-secondary btn-sm" data-track="product-details-link">
                                 See Details
                             </a>
                             @if (User.IsInRole("Admin"))

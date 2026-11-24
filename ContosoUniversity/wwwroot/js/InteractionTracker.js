@@ -1,12 +1,18 @@
-//Will track hovering, page lingering, 
+//Will track hovering, page duration, 
 // use strict prevents interference with other js
 (() => {
     "use strict";
-    const MIN_HOVER_MS = 1000;
+
+    const MIN_HOVER_MS = 500;
     const MAX_HOVER_MS = 20000;
     const MAX_PAGE_MS = 40000;
-    const STORAGE_KEY = "BugBeadingInteractionRecords";
+
     let activeHover = null;
+
+    //For the love of god, please stop tracking my identity pages
+    if (window.location.pathname.toLowerCase().startsWith("/identity")) {
+        return;
+    }
 
     //Page duration tracking
     let pageStart =
@@ -14,19 +20,34 @@
     let pageElapsed = 0;
     let pageRecorded = false;
 
-    //Load records saved during this browser tab's session
-    const records = (() => {
-        try {
-            return JSON.parse(
-                sessionStorage.getItem(STORAGE_KEY) || "[]"
+    //Send each interaction to the ASP.NET Core API
+    function saveInteraction(record) {
+        fetch("/api/interactions", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            credentials: "same-origin",
+            keepalive: true,
+            body: JSON.stringify(record)
+        })
+        .then(response => {
+            if (!response.ok) {
+                console.warn(
+                    "[Bug Beading Tracking] Save rejected:",
+                    response.status
+                );
+            }
+        })
+        .catch(error => {
+            console.error(
+                "[Bug Beading Tracking] Unable to save:",
+                error
             );
-        } catch (error) {
-            console.warn("Unable to load tracking data:", error);
-            return [];
-        }
-    })();
+        });
+    }
 
-    //Identifies tracked elements
+    //Identify tracked elements
     function getTrackedElement(target) {
         if (!(target instanceof Element)) return null;
         const image = target.closest("[data-track-image]");
@@ -46,61 +67,63 @@
         return null;
     }
 
-    //Saves records so they survive between page navigation
-    function saveRecords() {
-        try {
-            sessionStorage.setItem(
-                STORAGE_KEY,
-                JSON.stringify(records)
-            );
-        } catch (error) {
-            console.warn("Unable to save tracking data:", error);
-        }
-    }
-
-    //Records interactions
+    //Records an interaction and sends it to SQLite through the API, trying it for now to see if it works
     function recordInteraction(type, element, duration = 0) {
         const productElement = element?.closest("[data-product-id]");
+        const rawProductId =
+            element?.dataset?.productId ||
+            productElement?.dataset?.productId ||
+            null;
+        const productId = rawProductId
+            ? Number(rawProductId)
+            : null;
         const record = {
             interactionType: type,
-            elementType: element?.dataset?.track ||
+            elementType:
+                element?.dataset?.track ||
                 (type.startsWith("image") ? "image" : "page"),
-            productId: element?.dataset?.productId ||
-                productElement?.dataset?.productId ||
-                null,
+            productId:
+                Number.isInteger(productId) && productId > 0
+                    ? productId
+                    : null,
             durationMilliseconds: Math.round(duration),
             page: window.location.pathname,
             timestamp: new Date().toISOString()
         };
-        records.push(record);
-        saveRecords();
         console.log("[Bug Beading Tracking]", record);
+        saveInteraction(record);
     }
 
-    //Finishes current hover
+    //Finish current hover
     function finishHover() {
         if (!activeHover) return;
-        clearTimeout(activeHover.qualificationTimeout);
-        clearTimeout(activeHover.maxTimeout);
+        const hover = activeHover;
+        clearTimeout(hover.qualificationTimeout);
+        clearTimeout(hover.maxTimeout);
         const duration = Math.min(
-            Date.now() - activeHover.startedAt,
+            Date.now() - hover.startedAt,
             MAX_HOVER_MS
         );
-        //Only record a hover if the mouse was still for at least one second before leaving or timing out.
-        if (activeHover.qualified) {
+        if (hover.qualified) {
             recordInteraction(
-                activeHover.type,
-                activeHover.element,
-                duration
+                hover.type,
+                hover.element,
+                duration,
+                //debug, see if hover worked/registered
+                console.log("[Tracker Debug] Hover finished:", {
+                    qualified: hover.qualified,
+                    duration: duration,
+                    type: hover.type
+                })
             );
         }
         activeHover = null;
     }
 
-    //Starts a new hover
+    //Start a new hover.
     function startHover(element, type) {
         finishHover();
-        activeHover = {
+        const hover = {
             element,
             type,
             startedAt: Date.now(),
@@ -108,79 +131,86 @@
             qualificationTimeout: null,
             maxTimeout: null
         };
-        //The mouse must stop for one second
-        activeHover.qualificationTimeout = setTimeout(() => {
-            if (activeHover) {
-                activeHover.qualified = true;
-            }
+        activeHover = hover;
+        hover.qualificationTimeout = setTimeout(() => {
+            if (activeHover !== hover) return;
+            hover.qualified = true;
+            //debug that it qualified
+            console.log("[Tracker Debug] Hover qualified:", hover.type);
         }, MIN_HOVER_MS);
-        //Limits individual hover sessions
-        activeHover.maxTimeout = setTimeout(
-            finishHover,
-            MAX_HOVER_MS
-        );
+        hover.maxTimeout = setTimeout(() => {
+            if (activeHover === hover) {
+                finishHover();
+            }
+        }, MAX_HOVER_MS);
     }
 
-    //Detects when the mouse enters a tracked element
+    //Detect when the mouse enters a tracked element.
     document.addEventListener("pointerover", event => {
         if (event.pointerType !== "mouse") return;
         const tracked = getTrackedElement(event.target);
         if (!tracked) return;
         const related = getTrackedElement(event.relatedTarget);
-        //Ignore movement in same tracked element
         if (related?.element === tracked.element) return;
-        startHover(
-            tracked.element,
-            tracked.type === "image" ? "image_hover" : "hover"
-        );
+        let interactionType = "hover";
+        if (tracked.type === "image") {
+            interactionType = "image_hover";
+        } else if (
+            tracked.element.dataset.track === "product-name"
+        ) {
+            interactionType = "title_hover";
+        }
+        startHover(tracked.element, interactionType);
     });
 
-    //Resets one-second qualification timer whenever the mouse moves, including in the same element
+    //Resets the one-second timer whenever the mouse moves, including movement in the same tracked element (pain in my butt :C)
     document.addEventListener("pointermove", event => {
         if (event.pointerType !== "mouse") return;
         if (!activeHover) return;
-        activeHover.qualified = false;
-        clearTimeout(activeHover.qualificationTimeout);
-        activeHover.qualificationTimeout = setTimeout(() => {
-            if (activeHover) {
-                activeHover.qualified = true;
-            }
+        const current = getTrackedElement(event.target);
+        if (current?.element !== activeHover.element) return;
+        const hover = activeHover;
+        hover.qualified = false;
+        clearTimeout(hover.qualificationTimeout);
+        hover.qualificationTimeout = setTimeout(() => {
+            if (activeHover !== hover) return;
+            hover.qualified = true;
+            //debug again
+            console.log("[Tracker Debug] Hover qualified:",hover.type);
         }, MIN_HOVER_MS);
     });
 
-    //Detects when the mouse leaves tracked element
+    //Detect when the mouse leaves a tracked element
     document.addEventListener("pointerout", event => {
         if (event.pointerType !== "mouse") return;
         if (!activeHover) return;
         const current = getTrackedElement(event.target);
         const related = getTrackedElement(event.relatedTarget);
-        if (
-            current?.element === activeHover.element &&
-            related?.element !== activeHover.element
-        ) {
+        // Only finish the hover when the mouse actually leaves the currently tracked element.
+        if (current?.element === activeHover.element && related?.element !== activeHover.element) {
             finishHover();
         }
     });
 
-    //Tracks clicks on tracked elements
+    //Track clicks
     document.addEventListener("click", event => {
         const tracked = getTrackedElement(event.target);
+
         if (!tracked) return;
+
         recordInteraction(
             tracked.type === "image" ? "image_click" : "click",
             tracked.element
         );
     });
-
-    //Accumulates visible page time
+    //Accumulate visible page time
     function accumulatePageTime() {
         if (pageStart === null) return;
 
         pageElapsed += Date.now() - pageStart;
         pageStart = null;
     }
-
-    //Records total page duration
+    //Record total page duration
     function finishPage() {
         if (pageRecorded) return;
         accumulatePageTime();
@@ -193,8 +223,7 @@
         }
         pageRecorded = true;
     }
-
-    //Handles browser tab visibility
+    //Browser tab visibility
     document.addEventListener("visibilitychange", () => {
         if (document.visibilityState === "hidden") {
             accumulatePageTime();
@@ -203,14 +232,10 @@
             pageStart = Date.now();
         }
     });
-    //Handles navigation and browser closure
+    //Navigation and browser closure
     window.addEventListener("pagehide", () => {
         finishPage();
         finishHover();
     });
-    //Exposes recorded interactions
-    window.BugBeadingTracker = {
-        getRecords: () => [...records]
-    };
     console.log("Bug Beading interaction tracker initialized.");
 })();

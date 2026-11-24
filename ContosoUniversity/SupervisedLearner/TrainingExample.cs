@@ -2,7 +2,7 @@ using System;
 
 namespace BugBeading.SupervisedLearner
 {
-    public class EngagementTrainingExample
+    public class TrainingExample
     {
         //Identifies product represented by this example, used for tracking
         public int ProductId { get; set; }
@@ -14,6 +14,7 @@ namespace BugBeading.SupervisedLearner
 
         //Input features
         public float TotalHovers { get; set; }
+        public float TitleHovers { get; set; }
 
         public float TotalClicks { get; set; }
 
@@ -27,7 +28,7 @@ namespace BugBeading.SupervisedLearner
 
         public float UniquePages { get; set; }
 
-        //Output label - actual engagement in the following period.
+        //Output label for engagement
         public bool HighEngagement { get; set; }
     }
 }

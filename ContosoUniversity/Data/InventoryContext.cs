@@ -25,6 +25,7 @@ namespace BugBeading.Data
         public DbSet<Order> Orders { get; set; } = default!;
 
         public DbSet<UserInteraction> UserInteractions { get; set; } = default!;
+        public DbSet<ProductEngagementPrediction> ProductEngagementPredictions { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
