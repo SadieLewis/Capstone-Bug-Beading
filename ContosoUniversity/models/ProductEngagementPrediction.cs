@@ -2,6 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace BugBeading.Models
 {
+    //By making this, the predictions will get stored between website runs instead of disappearing
     public class ProductEngagementPrediction
     {
         [Key]

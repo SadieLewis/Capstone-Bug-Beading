@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace BugBeading.TrainingData
 {
-    //Calculates the features and labels
+    //Calculates the features and labels from interaction data in database
     public class TrainingDataBuilder
     {
         private readonly InventoryContext _context;
@@ -24,20 +24,17 @@ namespace BugBeading.TrainingData
             if (historyStartUtc.Kind != DateTimeKind.Utc ||
                 historyEndUtc.Kind != DateTimeKind.Utc)
             {
-                throw new ArgumentException(
-                    "Date range must use UTC timestamps.");
+                throw new ArgumentException("Date range must use UTC timestamps.");
             }
 
             if (historyEndUtc <= historyStartUtc)
             {
-                throw new ArgumentException(
-                    "History end must be after the start.");
+                throw new ArgumentException("History end must be after the start.");
             }
 
             if (periodDays <= 0)
             {
-                throw new ArgumentOutOfRangeException(
-                    nameof(periodDays));
+                throw new ArgumentOutOfRangeException(nameof(periodDays));
             }
 
             //Retrieve product associated interactions from the requeste historical range

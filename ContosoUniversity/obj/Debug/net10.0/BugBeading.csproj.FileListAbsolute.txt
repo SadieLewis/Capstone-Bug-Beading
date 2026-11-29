@@ -435,7 +435,6 @@ C:\Users\sadie\OneDrive\Desktop\GitHub Test\Capstone-Bug-Beading\ContosoUniversi
 C:\Users\sadie\OneDrive\Desktop\GitHub Test\Capstone-Bug-Beading\ContosoUniversity\obj\Debug\net10.0\ref\BugBeading.dll
 C:\Users\sadie\OneDrive\Desktop\GitHub Test\Capstone-Bug-Beading\ContosoUniversity\bin\Debug\net10.0\SupervisedLearner\node-training\package-lock.json
 C:\Users\sadie\OneDrive\Desktop\GitHub Test\Capstone-Bug-Beading\ContosoUniversity\bin\Debug\net10.0\SupervisedLearner\node-training\package.json
-C:\Users\sadie\OneDrive\Desktop\GitHub Test\Capstone-Bug-Beading\ContosoUniversity\obj\Debug\net10.0\compressed\9l44okc2y5-{0}-qrj7890af3-qrj7890af3.gz
 C:\Users\sadie\OneDrive\Desktop\GitHub Test\Capstone-Bug-Beading\ContosoUniversity\bin\Debug\net10.0\SupervisedLearner\node-training\models\synthetic-engagement-model\model.json
 C:\Users\sadie\OneDrive\Desktop\GitHub Test\Capstone-Bug-Beading\ContosoUniversity\bin\Debug\net10.0\SupervisedLearner\node-training\models\synthetic-engagement-model\preprocessing.json
 C:\Users\sadie\OneDrive\Desktop\GitHub Test\Capstone-Bug-Beading\ContosoUniversity\bin\Debug\net10.0\SupervisedLearner\node-training\models\synthetic-engagement-model\training-report.json
@@ -444,3 +443,4 @@ C:\Users\sadie\OneDrive\Desktop\GitHub Test\Capstone-Bug-Beading\ContosoUniversi
 C:\Users\sadie\OneDrive\Desktop\GitHub Test\Capstone-Bug-Beading\ContosoUniversity\bin\Debug\net10.0\SupervisedLearner\node-training\products.json
 C:\Users\sadie\OneDrive\Desktop\GitHub Test\Capstone-Bug-Beading\ContosoUniversity\bin\Debug\net10.0\SupervisedLearner\node-training\product-observations.json
 C:\Users\sadie\OneDrive\Desktop\GitHub Test\Capstone-Bug-Beading\ContosoUniversity\bin\Debug\net10.0\SupervisedLearner\node-training\predictions.json
+C:\Users\sadie\OneDrive\Desktop\GitHub Test\Capstone-Bug-Beading\ContosoUniversity\obj\Debug\net10.0\compressed\9l44okc2y5-{0}-stsh07nd17-stsh07nd17.gz

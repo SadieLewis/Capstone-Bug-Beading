@@ -1,4 +1,4 @@
-//Will track hovering, page duration, 
+//Will track user interactions like hovering, clicking, and time spent on pages
 // use strict prevents interference with other js
 (() => {
     "use strict";
@@ -109,18 +109,18 @@
                 hover.type,
                 hover.element,
                 duration,
-                //debug, see if hover worked/registered
-                console.log("[Tracker Debug] Hover finished:", {
-                    qualified: hover.qualified,
-                    duration: duration,
-                    type: hover.type
-                })
             );
         }
+        //debug, see if hover worked/registered
+        console.log("[Tracker Debug] Hover finished:", {
+            qualified: hover.qualified,
+            duration: duration,
+            type: hover.type
+        })
         activeHover = null;
     }
 
-    //Start a new hover.
+    //Start a new hover, I think it's broken :(
     function startHover(element, type) {
         finishHover();
         const hover = {
@@ -170,7 +170,7 @@
         const current = getTrackedElement(event.target);
         if (current?.element !== activeHover.element) return;
         const hover = activeHover;
-        hover.qualified = false;
+        if (hover.qualified) return; 
         clearTimeout(hover.qualificationTimeout);
         hover.qualificationTimeout = setTimeout(() => {
             if (activeHover !== hover) return;

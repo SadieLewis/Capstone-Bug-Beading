@@ -1,3 +1,4 @@
+//trains using labeled examples, gets input interactions and labels for interactions then makes observations based on them
 const tf = require("@tensorflow/tfjs");
 const fs = require("fs");
 const path = require("path");

@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace BugBeading.TrainingData
 {
-    //creates training data in json and current record of products + imports predictions
+    //creates training data in json, current record of products, + imports predictions
     public class TrainingDataExporter
     {
         private readonly TrainingDataBuilder _builder;

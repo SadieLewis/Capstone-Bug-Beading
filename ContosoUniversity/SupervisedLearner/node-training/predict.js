@@ -1,3 +1,4 @@
+//loads model, processed training data, processes product data, produces engagement score and classification (high or low)
 const tf = require("@tensorflow/tfjs");
 const fs = require("fs");
 const path = require("path");

@@ -119,7 +119,7 @@ if (app.Environment.IsDevelopment())
     });
 }
 
-//Saves visitor interaction records
+//Saves visitor interaction records, for InteractionTracker.js
 app.MapPost("/api/interactions",
     async (UserInteractionRequest request, InventoryContext context, HttpContext httpContext) =>
     {
@@ -164,7 +164,7 @@ app.MapPost("/api/interactions",
             id = interaction.Id
         });
     })
-    //added to let visitors still have their data saved (maybe not needed?)
+    //only visitors get their data saved (maybe not needed?)
     .AllowAnonymous();
 
 app.Run();
