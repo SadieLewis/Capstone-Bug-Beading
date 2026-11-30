@@ -7,7 +7,7 @@ const path = require("path");
 const MODEL_DIRECTORY = path.join(
     __dirname,
     "models",
-    "synthetic-engagement-model"
+    "engagement-model"
 );
 
 const MODEL_JSON_PATH = path.join(
@@ -45,8 +45,8 @@ const PREDICTIONS_PATH = path.join(
     __dirname,
     "predictions.json"
 );
-
-const MODEL_VERSION = "synthetic-engagement-model-v1";
+//version 2 bc second try at this, versus synthetic 1
+const MODEL_VERSION = "engagement-model-v2";
 
 async function loadSavedModel() {
     if (!fs.existsSync(MODEL_JSON_PATH)) {
@@ -258,8 +258,8 @@ async function main() {
                         engagementScore: Number(score.toFixed(6)),
                         predictedHighEngagement,
                         modelVersion: MODEL_VERSION,
-                        //for now, will change
-                        trainingDataType: "Synthetic"
+                        //for now, will change -- update: trying to change
+                        trainingDataType: preprocessing.datasetType === "real" ? "Real" : "Synthetic"
                     };
                     predictions.push(prediction);
                     console.log("--------------------------------");
@@ -267,7 +267,7 @@ async function main() {
                     console.log("Product ID:", product.productId);
                     console.log("Model Score:", score.toFixed(4));
                     console.log("Predicted Engagement:", predictedHighEngagement ? "High Engagement" : "Low Engagement");
-                    console.log("Training Data: Synthetic");
+                    console.log("Training Data: ", preprocessing.datasetType);
                 } finally {
                     predictionTensor.dispose();
                 }

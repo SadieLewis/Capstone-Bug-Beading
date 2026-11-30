@@ -1,0 +1,35 @@
+{
+  "features": [
+    "totalHovers",
+    "titleHovers",
+    "imageHovers",
+    "totalClicks",
+    "imageClicks",
+    "totalHoverDuration",
+    "averageHoverDuration",
+    "uniquePages"
+  ],
+  "means": [
+    21.057142857142857,
+    6.432142857142857,
+    7.071428571428571,
+    3.960714285714286,
+    2.7035714285714287,
+    75445.5,
+    3617.160714285714,
+    3
+  ],
+  "standardDeviations": [
+    7.069321475392739,
+    3.631563375602909,
+    4.572656085194842,
+    2.5527071464447735,
+    1.722121229940636,
+    40748.59484299515,
+    1485.4947681879516,
+    1.3706098746804025
+  ],
+  "classificationThreshold": 0.5,
+  "datasetType": "synthetic",
+  "labelDescription": "Labels created using a synthetic engagement formula."
+}

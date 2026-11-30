@@ -64,5 +64,49 @@
     "imageUrl": "https://i.etsystatic.com/67630125/r/il/74a057/8474402208/il_1588xN.8474402208_mte6.jpg",
     "isBestSeller": true,
     "isOnSale": false
+  },
+  {
+    "productId": 7,
+    "name": "Gold Pearl Earrings",
+    "productType": "Earrings",
+    "dateAdded": "2026-11-27T18:46:00",
+    "description": "A pair of pearl earrings with gold findings.",
+    "price": 10,
+    "imageUrl": null,
+    "isBestSeller": false,
+    "isOnSale": false
+  },
+  {
+    "productId": 8,
+    "name": "Glass Ghost Earrings",
+    "productType": "Earrings",
+    "dateAdded": "2026-11-26T18:47:00",
+    "description": "A pair of earrings with a glass ghost and a trail of beads underneath, with silver findings.",
+    "price": 12,
+    "imageUrl": null,
+    "isBestSeller": false,
+    "isOnSale": false
+  },
+  {
+    "productId": 9,
+    "name": "Opalite Heart Earrings",
+    "productType": "Earrings",
+    "dateAdded": "2026-11-29T18:49:00",
+    "description": "A pair of earrings with two opalite beads and a shiny heart bead, with silver findings.",
+    "price": 10,
+    "imageUrl": null,
+    "isBestSeller": false,
+    "isOnSale": false
+  },
+  {
+    "productId": 10,
+    "name": "Purple Bead Earrings",
+    "productType": "Earrings",
+    "dateAdded": "2026-11-24T18:50:00",
+    "description": "A pair of earrings with three different sizes of purple beads, with silver findings",
+    "price": 8,
+    "imageUrl": null,
+    "isBestSeller": false,
+    "isOnSale": false
   }
 ]

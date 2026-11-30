@@ -4,16 +4,23 @@ const fs = require("fs");
 const path = require("path");
 
 //Files and folders
-const DATA_PATH = path.join(
+const SYNTHETIC_DATA_PATH = path.join(
     __dirname,
     "synthetic-training-data.json"
+);
+
+const REAL_DATA_PATH = path.join(
+    __dirname,
+    "training-data.json"
 );
 
 const MODEL_DIRECTORY = path.join(
     __dirname,
     "models",
-    "synthetic-engagement-model"
+    "engagement-model"
 );
+console.log("Running train.js from:", __filename);
+console.log("Model output directory:", MODEL_DIRECTORY);
 
 //Features used by learner
 const FEATURES = [
@@ -78,52 +85,29 @@ function createLabelTensor(rows) {
 }
 
 async function main() {
-    //Confirm that the dataset exists first
+    //Confirm the dataset exists first
+    let DATA_PATH = SYNTHETIC_DATA_PATH;
+    let datasetType = "synthetic";
+    if (fs.existsSync(REAL_DATA_PATH)) {
+        const realExamples = JSON.parse(
+            fs.readFileSync(REAL_DATA_PATH, "utf8")
+        );
+        if (Array.isArray(realExamples) && realExamples.length >= 10) {
+            DATA_PATH = REAL_DATA_PATH;
+            datasetType = "real";
+        }
+    }
     if (!fs.existsSync(DATA_PATH)) {
-        throw new Error(
-            'Cannot find dataset: ${DATA_PATH}'
-        );
+        throw new Error("No suitable training dataset was found.");
     }
-    const examples = JSON.parse(
-        fs.readFileSync(DATA_PATH, "utf8")
-    );
-    if (!Array.isArray(examples) || examples.length < 10) {
-        throw new Error(
-            "The training dataset is missing or too small."
-        );
-    }
-    //Validate feature values and labels
-    examples.forEach((example, index) => {
-        FEATURES.forEach(feature => {
-            if (!Number.isFinite(example[feature])) {
-                throw new Error(
-                    'Invalid ${feature} in example ${index}.'
-                );
-            }
-        });
-        if (typeof example.highEngagement !== "boolean") {
-            throw new Error(
-                'Invalid engagement label in example ${index}.'
-            );
-        }
-        if (!example.observationStartUtc) {
-            throw new Error(
-                'Missing observation date in example ${index}.'
-            );
-        }
-    });
+    const examples = JSON.parse(fs.readFileSync(DATA_PATH, "utf8"));
+    console.log("Selected dataset:", datasetType);
+    console.log("Dataset path:", DATA_PATH);
 
-    //Split by observation period so products from the same period stay together, helps also for predictive
-    const periods = [
-        ...new Set(
-            examples.map(x => x.observationStartUtc)
-        )
-    ].sort();
-
+    //Split by observation period so products from the same period stay together
+    const periods = [...new Set(examples.map(x => x.observationStartUtc))].sort();
     if (periods.length < 3) {
-        throw new Error(
-            "Not enough distinct observation periods."
-        );
+        throw new Error("Not enough distinct observation periods.");
     }
 
     const trainingEnd = Math.floor(periods.length * 0.70);
@@ -189,10 +173,7 @@ async function main() {
                 epochs: 60,
                 batchSize: 16,
                 shuffle: true,
-                validationData: [
-                    validationXs,
-                    validationYs
-                ],
+                validationData: [validationXs, validationYs],
                 verbose: 0
             }
         );
@@ -253,6 +234,7 @@ async function main() {
             MODEL_DIRECTORY,
             "group1-shard1of1.bin"
         );
+        console.log("Saving model to:", MODEL_DIRECTORY);
         await model.save(
             tf.io.withSaveHandler(async (artifacts) => {
                 const weightsBuffer = Buffer.from(artifacts.weightData);
@@ -286,8 +268,10 @@ async function main() {
             means: normalization.means,
             standardDeviations: normalization.standardDeviations,
             classificationThreshold: 0.5,
-            datasetType: "synthetic",
-            labelDescription: "Labels created using an invented engagement formula."
+            datasetType: datasetType,
+            labelDescription: datasetType === "synthetic"
+                ? "Labels created using a synthetic engagement formula."
+                : "Labels created using actual product interactions."
         };
 
         fs.writeFileSync(
@@ -297,7 +281,8 @@ async function main() {
 
         //Save a readable training report
         const report = {
-            dataset: "synthetic-training-data.json",
+            dataset: path.basename(DATA_PATH),
+            datasetType: datasetType,
             totalExamples: examples.length,
             trainingExamples: trainingExamples.length,
             validationExamples: validationExamples.length,
@@ -305,8 +290,15 @@ async function main() {
             epochsCompleted: completedEpochs,
             trainingLoss: finalLoss,
             testMetrics: {accuracy, precision, recall},
-            confusionMatrix: {truePositive, trueNegative, falsePositive, falseNegative},
-            syntheticDataWarning: "These metrics measure performance on synthetic data, not actual visitor behavior. FOR NOW!"
+            confusionMatrix: {
+                truePositive,
+                trueNegative,
+                falsePositive,
+                falseNegative
+            },
+            syntheticDataWarning: datasetType === "synthetic"
+                ? "These metrics measure performance on synthetic data, not real visitor behavior."
+                : null
         };
 
         fs.writeFileSync(

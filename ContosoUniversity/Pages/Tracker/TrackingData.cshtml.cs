@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using BugBeading.TrainingData;
 using System.Diagnostics;
+using System.Text.Json;
 
 namespace BugBeading.Pages;
 
@@ -31,8 +32,93 @@ public class TrackingDataModel : PageModel
     public int TotalPageTime { get; private set; }
     public List<ProductObservationRow> Observations { get; private set; } = new();
     public List<ProductPredictionRow> ProductPredictions { get; private set; } = new();
+    public List<UserInteraction> WebsiteInteractions { get; private set; } = new();
     public DateTime ObservationPeriodStartUtc { get; private set; }
     public DateTime ObservationPeriodEndUtc { get; private set; }
+
+
+    public async Task<IActionResult> OnPostTrainModelAsync(CancellationToken cancellationToken)
+    {
+        try
+        {
+            var historyStartUtc = await _context.UserInteractions
+                .Where(x => x.ProductId.HasValue)
+                .Select(x => (DateTime?)x.TimestampUtc)
+                .MinAsync(cancellationToken);
+            if (!historyStartUtc.HasValue)
+            {
+                throw new InvalidOperationException(
+                    "There are no product interactions to train on."
+                );
+            }
+            var utcHistoryStart = DateTime.SpecifyKind(
+                historyStartUtc.Value,
+                DateTimeKind.Utc
+            );
+            var historyEndUtc = DateTime.UtcNow;
+            var trainingDataPath =
+                await _exporter.ExportTrainingDataAsync(
+                    utcHistoryStart,
+                    historyEndUtc,
+                    cancellationToken: cancellationToken
+                );
+            var trainingJson = await System.IO.File.ReadAllTextAsync(
+                trainingDataPath,
+                cancellationToken
+            );
+            using var document = JsonDocument.Parse(trainingJson);
+            if (document.RootElement.GetArrayLength() < 10)
+            {
+                throw new InvalidOperationException(
+                    "There are not enough real training examples yet. " +
+                    "Continue collecting interactions before training."
+                );
+            }
+            var trainingDirectory = Path.Combine(
+                _environment.ContentRootPath,
+                "SupervisedLearner",
+                "node-training"
+            );
+            var scriptPath = Path.Combine(
+                trainingDirectory,
+                "train.js"
+            );
+            var startInfo = new ProcessStartInfo
+            {
+                FileName = "node",
+                WorkingDirectory = trainingDirectory,
+                UseShellExecute = false,
+                RedirectStandardOutput = true,
+                RedirectStandardError = true,
+                CreateNoWindow = true
+            };
+            startInfo.ArgumentList.Add(scriptPath);
+            using var process = new Process { StartInfo = startInfo };
+            process.Start();
+            var outputTask = process.StandardOutput.ReadToEndAsync();
+            var errorTask = process.StandardError.ReadToEndAsync();
+            await process.WaitForExitAsync(cancellationToken);
+            var output = await outputTask;
+            var error = await errorTask;
+            if (process.ExitCode != 0)
+            {
+                throw new InvalidOperationException(
+                    $"Training failed: {error}\n{output}"
+                );
+            }
+            TempData["PredictionImportMessage"] = "Model successfully retrained using real interaction data.";
+        }
+        catch (Exception ex) when (
+            ex is InvalidOperationException ||
+            ex is FileNotFoundException ||
+            ex is System.ComponentModel.Win32Exception ||
+            ex is JsonException)
+        {
+            TempData["PredictionImportMessage"] = $"Unable to train model: {ex.Message}";
+        }
+        return RedirectToPage();
+    }
+
 
     public async Task<IActionResult> OnPostRefreshEngagementsAsync(CancellationToken cancellationToken)
     {
@@ -46,7 +132,8 @@ public class TrackingDataModel : PageModel
             );
             var scriptPath = Path.Combine(
                 trainingDirectory,
-                "predict.js"
+                //changed because predictions were cut
+                "observe.js"
             );
             var startInfo = new ProcessStartInfo
             {
@@ -99,6 +186,10 @@ public class TrackingDataModel : PageModel
             .Where(x => x.InteractionType == "page_duration")
             .Select(x => (int?)x.DurationMilliseconds)
             .SumAsync(cancellationToken) ?? 0;
+        WebsiteInteractions = await _context.UserInteractions
+            .AsNoTracking()
+            .OrderByDescending(x => x.TimestampUtc)
+            .ToListAsync(cancellationToken);
         //Seven-day observation window
         ObservationPeriodEndUtc = DateTime.UtcNow;
         ObservationPeriodStartUtc = ObservationPeriodEndUtc.AddDays(-7);

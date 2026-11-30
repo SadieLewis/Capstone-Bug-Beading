@@ -5,7 +5,7 @@
   "validationExamples": 60,
   "testExamples": 60,
   "epochsCompleted": 60,
-  "trainingLoss": 0.024330109357833862,
+  "trainingLoss": 0.023356568068265915,
   "testMetrics": {
     "accuracy": 0.9666666666666667,
     "precision": 0.9615384615384616,
@@ -17,5 +17,5 @@
     "falsePositive": 1,
     "falseNegative": 1
   },
-  "syntheticDataWarning": "These metrics measure performance on invented data, not actual visitor behavior."
+  "syntheticDataWarning": "These metrics measure performance on synthetic data, not actual visitor behavior. FOR NOW!"
 }

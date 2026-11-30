@@ -146,6 +146,11 @@
         </div>
         <div class="card-body">
             <div class="d-flex justify-content-end mb-3">
+                <form method="post" asp-page-handler="TrainModel">
+                    <button type="submit" class="btn btn-outline-dark btn-sm">
+                        Train Model
+                    </button>
+                </form>
                 <form method="post" asp-page-handler="RefreshEngagements">
                     <button type="submit" class="btn btn-outline-dark btn-sm">
                         Refresh Engagement Results
@@ -222,6 +227,54 @@
             <p class="text-muted small mt-3 mb-0">
                 Currently uses synthetic training data
             </p>
+        </div>
+    </section>
+    <!-- All Interactions -->
+    <section class="card shadow-sm mb-5">
+        <div class="card-header">
+            <h2 class="h5 mb-1">All Interactions</h2>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-striped table-hover align-middle">
+                    <thead>
+                        <tr>
+                            <th>Interaction</th>
+                            <th>Element</th>
+                            <th>Product ID</th>
+                            <th>Duration (ms)</th>
+                            <th>Page</th>
+                            <th>Timestamp</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.WebsiteInteractions.Any())
+                        {
+                            @foreach (var interaction in Model.WebsiteInteractions)
+                            {
+                                <tr>
+                                    <td>@interaction.InteractionType</td>
+                                    <td>@(interaction.ElementType ?? "N/A")</td>
+                                    <td>@(interaction.ProductId?.ToString() ?? "N/A")</td>
+                                    <td>@interaction.DurationMilliseconds</td>
+                                    <td>@interaction.Page</td>
+                                    <td>
+                                        @interaction.TimestampUtc.ToLocalTime().ToString("g")
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="6" class="text-center text-muted">
+                                    No website interactions have been recorded.
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
         </div>
     </section>
 </div>
