@@ -12,14 +12,14 @@ namespace BugBeading.Pages;
 
 //Switch to REAL data from synthetic
 [Authorize(Roles = "Admin")]
-public class TrackingDataModel : PageModel
+public class InteractionDataModel : PageModel
 {
     private readonly InventoryContext _context;
     private readonly TrainingDataExporter _exporter;
     private readonly IWebHostEnvironment _environment;
     
 
-    public TrackingDataModel(InventoryContext context, TrainingDataExporter exporter, IWebHostEnvironment environment)
+    public InteractionDataModel(InventoryContext context, TrainingDataExporter exporter, IWebHostEnvironment environment)
     {
         _context = context;
         _exporter = exporter;

@@ -1,5 +1,5 @@
 @page
-@model BugBeading.Pages.TrackingDataModel
+@model BugBeading.Pages.InteractionDataModel
 
 @{
     ViewData["Title"] = "Tracking Data";
@@ -51,7 +51,6 @@
             </div>
         </div>
     </div>
-
     <!-- Product Activity -->
     <section class="card shadow-sm mb-5">
         <div class="card-header">
@@ -138,8 +137,7 @@
             </div>
         </div>
     </section>
-
-        <!-- Observed Product Engagement -->
+    <!-- Observed Product Engagement -->
     <section class="card shadow-sm mb-5">
         <div class="card-header">
             <h2 class="h5 mb-1">Observed Product Engagement</h2>
@@ -225,7 +223,8 @@
                 </table>
             </div>
             <p class="text-muted small mt-3 mb-0">
-                Currently uses synthetic training data
+                Currently uses synthetic training data until enough real data is collected over the course of >7 day window.
+                Then it will rely on the real interaction data.
             </p>
         </div>
     </section>
