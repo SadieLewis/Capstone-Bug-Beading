@@ -4,6 +4,7 @@
 @{
     ViewData["Title"] = "Tracking Data";
 }
+
 <!--Update to reflect data stored in database. Currently only displays for a single run -->
 <div class="container my-5">
     <header class="text-center mb-5">
@@ -51,10 +52,10 @@
         </div>
     </div>
 
-    <!-- Observational -->
+    <!-- Product Activity -->
     <section class="card shadow-sm mb-5">
         <div class="card-header">
-            <h2 class="h5 mb-1">Observed Product Activity</h2>
+            <h2 class="h5 mb-1">Product Activity</h2>
         </div>
         <div class="card-body">
             <div class="d-flex justify-content-between flex-wrap align-items-center mb-3">
@@ -86,7 +87,7 @@
                             <th>Product Clicks</th>
                             <th>Image Clicks</th>
                             <th>Avg. Hover (ms)</th>
-                            <th>Unique Pages</th>
+                            <th>Unique Pages (Different Pages Interacted on)</th>
                             <th>Last Activity</th>
                         </tr>
                     </thead>
@@ -138,16 +139,16 @@
         </div>
     </section>
 
-    <!-- Predictive -->
+        <!-- Observed Product Engagement -->
     <section class="card shadow-sm mb-5">
         <div class="card-header">
-            <h2 class="h5 mb-1">Predictive Product Engagement</h2>
+            <h2 class="h5 mb-1">Observed Product Engagement</h2>
         </div>
         <div class="card-body">
             <div class="d-flex justify-content-end mb-3">
-                <form method="post" asp-page-handler="ImportPredictions">
+                <form method="post" asp-page-handler="RefreshEngagements">
                     <button type="submit" class="btn btn-outline-dark btn-sm">
-                        Import Predictions
+                        Refresh Engagement Results
                     </button>
                 </form>
             </div>
@@ -157,11 +158,9 @@
                         <tr>
                             <th>Product</th>
                             <th>Product ID</th>
-                            <th>Predicted Engagement</th>
-                            <th>Model Score</th>
-                            <th>Dataset</th>
-                            <th>Model Version</th>
-                            <th>Prediction Date</th>
+                            <th>Observed Engagement</th>
+                            <th>Engagement Score</th>
+                            <th>Last Updated</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -179,45 +178,30 @@
                                             @if (prediction.PredictedHighEngagement)
                                             {
                                                 <span class="badge bg-success">
-                                                    High Engagement
+                                                    High
                                                 </span>
                                             }
                                             else
                                             {
                                                 <span class="badge bg-secondary">
-                                                    Low Engagement
+                                                    Low
                                                 </span>
                                             }
                                         </td>
+
                                         <td>
                                             @prediction.EngagementScore.ToString("P1")
                                         </td>
+
                                         <td>
-                                            @if (prediction.TrainingDataType == "Synthetic")
-                                            {
-                                                <span class="badge bg-warning text-dark">
-                                                    Synthetic
-                                                </span>
-                                            }
-                                            else
-                                            {
-                                                <span class="badge bg-info text-dark">
-                                                    Real Data
-                                                </span>
-                                            }
-                                        </td>
-                                        <td>@prediction.ModelVersion</td>
-                                        <td>
-                                            @prediction.PredictionDateUtc
-                                                .ToLocalTime()
-                                                .ToString("g")
+                                            @prediction.PredictionDateUtc.ToLocalTime().ToString("g")
                                         </td>
                                     }
                                     else
                                     {
-                                        <td colspan="5">
+                                        <td colspan="3">
                                             <span class="text-muted">
-                                                Awaiting prediction
+                                                Awaiting engagement results
                                             </span>
                                         </td>
                                     }
@@ -227,8 +211,7 @@
                         else
                         {
                             <tr>
-                                <td colspan="7"
-                                    class="text-center text-muted">
+                                <td colspan="5" class="text-center text-muted">
                                     No products are currently available.
                                 </td>
                             </tr>
@@ -236,8 +219,9 @@
                     </tbody>
                 </table>
             </div>
-            <p class="text small mt-3 mb-0">
-                Don't forget to pivot to real training data, for predictions to work it needs older data.
+            <p class="text-muted small mt-3 mb-0">
+                Currently uses synthetic training data
             </p>
         </div>
     </section>
+</div>
